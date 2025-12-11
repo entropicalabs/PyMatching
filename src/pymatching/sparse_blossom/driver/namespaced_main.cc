@@ -24,7 +24,7 @@
 #include "pymatching/sparse_blossom/driver/user_graph.h"
 #include "stim.h"
 
-int main_predict(int argc, const char **argv) {
+int main_predict(int argc, const char** argv) {
     stim::check_for_unknown_arguments(
         {
             "--in",
@@ -40,9 +40,9 @@ int main_predict(int argc, const char **argv) {
         argc,
         argv);
 
-    FILE *shots_in = stim::find_open_file_argument("--in", stdin, "rb", argc, argv);
-    FILE *predictions_out = stim::find_open_file_argument("--out", stdout, "wb", argc, argv);
-    FILE *dem_file = stim::find_open_file_argument("--dem", nullptr, "r", argc, argv);
+    FILE* shots_in = stim::find_open_file_argument("--in", stdin, "rb", argc, argv);
+    FILE* predictions_out = stim::find_open_file_argument("--out", stdout, "wb", argc, argv);
+    FILE* dem_file = stim::find_open_file_argument("--dem", nullptr, "r", argc, argv);
     stim::FileFormatData shots_in_format =
         stim::find_enum_argument("--in_format", "b8", stim::format_name_to_enum_map(), argc, argv);
     stim::FileFormatData predictions_out_format =
@@ -53,6 +53,7 @@ int main_predict(int argc, const char **argv) {
     stim::DetectorErrorModel dem = stim::DetectorErrorModel::from_file(dem_file);
     fclose(dem_file);
 
+    auto start = std::chrono::high_resolution_clock::now();
     size_t num_obs = dem.count_observables();
     auto reader = stim::MeasureRecordReader<stim::MAX_BITWORD_WIDTH>::make(
         shots_in, shots_in_format.id, 0, dem.count_detectors(), append_obs * num_obs);
@@ -84,11 +85,18 @@ int main_predict(int argc, const char **argv) {
     if (shots_in != stdin) {
         fclose(shots_in);
     }
+    auto end = std::chrono::high_resolution_clock::now();
+
+    std::chrono::duration<double, std::micro> total_time = (end - start);
+    printf(
+        "Total prediction time: %d µs\nPrediction time per window: %.2f µs\n",
+        (int)total_time.count(),
+        total_time.count() / 50000);
 
     return EXIT_SUCCESS;
 }
 
-int main_count_mistakes(int argc, const char **argv) {
+int main_count_mistakes(int argc, const char** argv) {
     stim::check_for_unknown_arguments(
         {
             "--in",
@@ -106,10 +114,10 @@ int main_count_mistakes(int argc, const char **argv) {
         argc,
         argv);
 
-    FILE *shots_in = stim::find_open_file_argument("--in", stdin, "rb", argc, argv);
-    FILE *obs_in = stim::find_open_file_argument("--obs_in", stdin, "rb", argc, argv);
-    FILE *stats_out = stim::find_open_file_argument("--out", stdout, "wb", argc, argv);
-    FILE *dem_file = stim::find_open_file_argument("--dem", nullptr, "r", argc, argv);
+    FILE* shots_in = stim::find_open_file_argument("--in", stdin, "rb", argc, argv);
+    FILE* obs_in = stim::find_open_file_argument("--obs_in", stdin, "rb", argc, argv);
+    FILE* stats_out = stim::find_open_file_argument("--out", stdout, "wb", argc, argv);
+    FILE* dem_file = stim::find_open_file_argument("--dem", nullptr, "r", argc, argv);
     stim::FileFormatData shots_in_format =
         stim::find_enum_argument("--in_format", "01", stim::format_name_to_enum_map(), argc, argv);
     stim::FileFormatData obs_in_format =
@@ -179,8 +187,8 @@ int main_count_mistakes(int argc, const char **argv) {
     return EXIT_SUCCESS;
 }
 
-int pm::main(int argc, const char **argv) {
-    const char *command = "";
+int pm::main(int argc, const char** argv) {
+    const char* command = "";
     if (argc >= 2) {
         command = argv[1];
     }
@@ -194,7 +202,7 @@ int pm::main(int argc, const char **argv) {
         if (strcmp(command, "animate") == 0) {
             return pm::main_animation(argc, argv);
         }
-    } catch (std::invalid_argument &ex) {
+    } catch (std::invalid_argument& ex) {
         std::cerr << ex.what() << "\n";
         return EXIT_FAILURE;
     }

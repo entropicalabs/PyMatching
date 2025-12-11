@@ -99,6 +99,7 @@ set(PYTHON_API_FILES
         )
 
 add_executable(pymatching src/main.cc ${SOURCE_FILES_NO_MAIN})
+# add_executable(run_pym src/run_pym.cc)
 
 target_compile_options(pymatching PRIVATE ${ARCH_OPT})
 if (NOT (MSVC))
@@ -106,6 +107,17 @@ if (NOT (MSVC))
 endif ()
 target_link_libraries(pymatching libstim)
 install(TARGETS pymatching RUNTIME DESTINATION bin)
+
+add_executable(pymatching_decode src/pymatching_decode.cpp ${SOURCE_FILES_NO_MAIN})
+target_include_directories(pymatching_decode PRIVATE 
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/pymatching
+    ${CMAKE_SOURCE_DIR}/extern/stim/src
+)
+
+target_link_libraries(pymatching_decode PRIVATE 
+    libstim
+)
 
 enable_testing()
 

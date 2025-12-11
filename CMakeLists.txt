@@ -107,6 +107,9 @@ endif ()
 target_link_libraries(pymatching libstim)
 install(TARGETS pymatching RUNTIME DESTINATION bin)
 
+add_executable(pymatching_decode src/pymatching_decode.cpp ${SOURCE_FILES_NO_MAIN})
+target_link_libraries(pymatching_decode libstim)
+
 enable_testing()
 
 add_executable(pymatching_tests ${SOURCE_FILES_NO_MAIN} ${TEST_FILES})

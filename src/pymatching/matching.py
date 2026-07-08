@@ -463,10 +463,10 @@ class Matching:
                               syndrome: Union[np.ndarray, List[bool], List[int]],
                               *,
                               enable_correlations: bool = False
-                              ) -> np.ndarray:
+                              ) -> Tuple[np.ndarray, float]:
         """
         Decode the syndrome `syndrome` using minimum-weight perfect matching, returning the edges in the
-        solution, given as pairs of detector node indices in a numpy array.
+        solution, given as pairs of detector node indices in a numpy array, together with the decoding time.
 
         Parameters
         ----------
@@ -492,13 +492,18 @@ class Matching:
 
         Returns
         -------
-        numpy.ndarray
-            A 2D array `edges` giving the edges in the matching solution as pairs of detector nodes (or as a detector
-            node and the boundary, for a boundary edge). If there are `num_predicted_edges` edges then the shape of
-            `edges` is `edges.shape=(num_predicted_edges, 2)`, and edge `i` is between detector node `edges[i, 0]`
-            and detector node `edges[i, 1]`. For a boundary edge `i` between a detector node `k` and the boundary
-            (either a boundary node or the virtual boundary node), then `pairs[i,0]` is `k`, and `pairs[i,1]=-1`
-            denotes the boundary (the boundary is always denoted by -1 and is always in the second column).
+        Tuple[numpy.ndarray, float]
+            A tuple ``(edges, elapsed_seconds)`` where:
+
+            ``edges`` is a 2D array giving the edges in the matching solution as pairs of detector nodes (or as a
+            detector node and the boundary, for a boundary edge). If there are ``num_predicted_edges`` edges then
+            the shape of ``edges`` is ``edges.shape=(num_predicted_edges, 2)``, and edge ``i`` is between detector
+            node ``edges[i, 0]`` and detector node ``edges[i, 1]``. For a boundary edge ``i`` between a detector
+            node ``k`` and the boundary (either a boundary node or the virtual boundary node), then ``pairs[i,0]``
+            is ``k``, and ``pairs[i,1]=-1`` denotes the boundary (the boundary is always denoted by -1 and is
+            always in the second column).
+
+            ``elapsed_seconds`` is the decoding time in seconds as a ``float``.
 
         Examples
         --------
@@ -511,12 +516,13 @@ class Matching:
         >>> m.add_edge(3, 4)
         >>> m.add_edge(4, 5)
         >>> m.add_edge(5, 6)
-        >>> edges = m.decode_to_edges_array([0, 1, 0, 0, 1, 0, 1])
+        >>> edges, t = m.decode_to_edges_array([0, 1, 0, 0, 1, 0, 1])
         >>> print(edges)
         [[ 0  1]
          [ 0 -1]
          [ 5  4]
          [ 5  6]]
+        >>> assert t >= 0
         """
         detection_events = self._syndrome_array_to_detection_events(syndrome)
         return self._matching_graph.decode_to_edges_array(

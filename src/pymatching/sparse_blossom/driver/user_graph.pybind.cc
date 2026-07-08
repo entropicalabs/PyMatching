@@ -14,6 +14,8 @@
 
 #include "pymatching/sparse_blossom/driver/user_graph.pybind.h"
 
+#include <chrono>
+
 #include "pybind11/pybind11.h"
 #include "pymatching/sparse_blossom/driver/mwpm_decoding.h"
 #include "pymatching/sparse_blossom/driver/user_graph.h"
@@ -205,15 +207,19 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
                 detection_events.data(), detection_events.data() + detection_events.size());
             auto edges = new std::vector<int64_t>();
             edges->reserve(detection_events_vec.size() / 2);
+            auto t0 = std::chrono::steady_clock::now();
             if (enable_correlations) {
                 pm::decode_detection_events_to_edges_with_edge_correlations(mwpm, detection_events_vec, *edges);
             } else {
                 pm::decode_detection_events_to_edges(mwpm, detection_events_vec, *edges);
             }
+            auto t1 = std::chrono::steady_clock::now();
+            double elapsed_seconds =
+                std::chrono::duration<double>(t1 - t0).count();
             auto num_edges = edges->size() / 2;
             auto edges_arr = pm_pybind::vec_to_array<int64_t>(edges);
             edges_arr.resize({(py::ssize_t)num_edges, (py::ssize_t)2});
-            return edges_arr;
+            return std::make_pair(edges_arr, elapsed_seconds);
         },
         "detection_events"_a,
         "enable_correlations"_a = false);

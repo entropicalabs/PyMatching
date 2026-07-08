@@ -345,14 +345,16 @@ def test_decode_to_edges():
     m.add_boundary_edge(0)
     for i in range(10):
         m.add_edge(i, i + 1)
-    edges = m.decode_to_edges_array([0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0])
+    edges, t = m.decode_to_edges_array([0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0])
+    assert t >= 0
     assert np.array_equal(
         edges,
         np.array([[9, 8], [5, 6], [4, 3], [5, 4], [0, 1], [0, -1]], dtype=np.int64),
     )
-    edges = m.decode_to_edges_array(
+    edges, t = m.decode_to_edges_array(
         [False, True, False, True, False, False, True, False, True, True, False]
     )
+    assert t >= 0
     assert np.array_equal(
         edges,
         np.array([[9, 8], [5, 6], [4, 3], [5, 4], [0, 1], [0, -1]], dtype=np.int64),
@@ -393,7 +395,8 @@ def test_decode_to_edges_with_correlations():
     """)
     m = Matching.from_detector_error_model(dem, enable_correlations=True)
     syndrome = np.array([1, 1, 1, 1])
-    edges = m.decode_to_edges_array(syndrome, enable_correlations=True)
+    edges, t = m.decode_to_edges_array(syndrome, enable_correlations=True)
+    assert t >= 0
     edges.sort(axis=1)
     edges = edges[np.lexsort((edges[:, 1], edges[:, 0]))]
     expected_edges = np.array([[0, 1], [2, 3]])
